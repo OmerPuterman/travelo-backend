@@ -42,7 +42,7 @@ public class RouteService {
         allowedHashes.addAll(GeoHashUtil.getGeoHashGrid( Double.parseDouble(endCoords[0].trim()), Double.parseDouble(endCoords[1].trim())));
 
         List<Proposal> allProposals = proposalService.getProposalsForTrip("GLOBAL_MARKETPLACE");
-        if (allProposals == null || allProposals.isEmpty()) {
+        if (allProposals == null || allProposals.isEmpty()) { 
             throw new RuntimeException("No active offers found in the marketplace!");
         }
 
@@ -75,14 +75,14 @@ public class RouteService {
                 allPlaces.add(new RouteOptimizer.Place(p.getDescription(), lat, lon, 0, p.getDurationMinutes(),
                         p.getOpenTime(),
                         p.getCloseTime(),
-                        p.getPrice(), 15.0));
+                        p.getPrice(), p.getProfit()));
             } catch (Exception e) {
                 System.out.println("Skipping malformed proposal: " + p.getDescription());
             }
         }
 
         
-        RouteOptimizer.Place startNode = new RouteOptimizer.Place("Start", Double.parseDouble(startCoords[0].trim()), Double.parseDouble(startCoords[1].trim()), 0, 0,"00:00",
+        RouteOptimizer.Place startNode = new RouteOptimizer.Place("Start", Double.parseDouble(startCoords[0].trim()), Double.parseDouble(startCoords[1].trim()), 0, 0,trip.getStartTime(),
         	    "23:59", 0, 0);
 
         
@@ -109,9 +109,10 @@ public class RouteService {
             stop.setDescription(p.id);
             stop.setLat(p.lat);
             stop.setLon(p.lon);
+            stop.setArrivalTime(trip.getStartTime()+totalTime);
             stops.add(stop);
             totalCost += p.cost;
-            totalTime += p.activityTime;
+            totalTime += p.activityTime+ (p.travelDistanceFromPrev / 1000.0 * 15);
         }
 
         route.setStops(stops);

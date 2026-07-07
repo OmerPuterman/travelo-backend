@@ -124,7 +124,7 @@ public class RouteOptimizer {
         // Start point has 0 travel distance
         startState.path.add(new Place(start, 0)); 
         startState.unvisited = new HashSet<>(places);
-        startState.currentClockMinutes = 9 * 60; //hard code change!!!! omer
+        startState.currentClockMinutes =toMinutes(start.openTime); //hard code change!!!! omer (changed)
         startState.distance = 0;
         startState.time = 0;
         startState.cost = 0;
@@ -145,7 +145,7 @@ public class RouteOptimizer {
             // Check if we can reach the end from here
             double distToEnd = distance(current.current, end);
             if (current.distance + distToEnd <= maxDistance && 
-                current.time + distToEnd/60.0 <= maxTime) {
+                current.time + (distToEnd / 1000.0 * 15) <= maxTime) {
                  if (current.gScore > bestState.gScore) {
                      bestState = current;
                  }
@@ -169,9 +169,9 @@ public class RouteOptimizer {
 
                 // Critical: Can we make it to the End Node afterwards?
                 double distFromNextToEnd = distance(nextPlace, end);
-
+                double travelToEndMinutes = (distFromNextToEnd / 1000.0) * 15;
                 if (newDist + distFromNextToEnd > maxDistance || 
-                    newTime > maxTime || 
+                    newTime+travelToEndMinutes > maxTime || 
                     newCost > maxCost)
                     continue;
 

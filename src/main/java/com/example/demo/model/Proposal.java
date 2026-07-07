@@ -23,7 +23,7 @@ public class Proposal {
     public String closeTime;
     private double durationMinutes;
     private String geohash;
-    
+    private double profit;
     // Status: PENDING, ACCEPTED, REJECTED
     private Status status; 
 

@@ -17,4 +17,5 @@ public class Trip {
     private String startLocation;       // <-- NEW
     private String endLocation;         // <-- NEW
     private Integer numberOfTravelers;
+    public String startTime;
     }

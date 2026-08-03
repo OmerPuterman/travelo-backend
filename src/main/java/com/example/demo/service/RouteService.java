@@ -49,6 +49,7 @@ public class RouteService {
         List<Proposal> approvedProposals = new ArrayList<>();
         List<Proposal> filtered = new ArrayList<>();
 
+
         for (Proposal p : allProposals) {
             if (p.getGeohash() != null && allowedHashes.contains(p.getGeohash())) {
                 filtered.add(p);
@@ -65,6 +66,7 @@ public class RouteService {
         if (approvedProposals.isEmpty()) {
             throw new RuntimeException("No proposals were selected for optimization!");
         }
+
 
         List<RouteOptimizer.Place> allPlaces = new ArrayList<>();
         for (Proposal p : approvedProposals) { 
@@ -99,7 +101,6 @@ public class RouteService {
         
         List<Route.Stop> stops = new ArrayList<>();
         int order = 1;
-        double totalCost = 0;
         double totalTime = 0;
 
         for (RouteOptimizer.Place p : optimizedPath) {
@@ -111,10 +112,10 @@ public class RouteService {
             stop.setLon(p.lon);
             stop.setArrivalTime(trip.getStartTime()+totalTime);
             stops.add(stop);
-            totalCost += p.cost;
+
             totalTime += p.activityTime+ (p.travelDistanceFromPrev / 1000.0 * 15);
         }
-
+        double totalCost = calculateTotalCost(optimizedPath);
         route.setStops(stops);
         route.setTotalCost(totalCost);
         route.setTotalTime(totalTime);
@@ -124,6 +125,15 @@ public class RouteService {
         db.child(route.getRouteId()).setValueAsync(route).get(); 
 
         return route;
+    }
+    public double calculateTotalCost(List<RouteOptimizer.Place> places) {
+        double totalCost = 0;
+
+        for (RouteOptimizer.Place p : places) {
+            totalCost += p.cost;
+        }
+
+        return totalCost;
     }
     
     public Route getRouteByTripId(String tripId) throws Exception {

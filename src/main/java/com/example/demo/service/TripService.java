@@ -19,6 +19,34 @@ import java.util.concurrent.CompletableFuture;
 public class TripService {
 
     public String createTrip(Trip trip) {
+    	if (trip == null) {
+            throw new IllegalArgumentException("Trip cannot be null");
+        }
+
+        if (trip.getDestination() == null || trip.getDestination().isBlank()) {
+            throw new IllegalArgumentException("Destination is required");
+        }
+
+        if (trip.getGuideId() == null || trip.getGuideId().isBlank()) {
+            throw new IllegalArgumentException("Guide ID is required");
+        }
+
+        if (trip.getBudget() < 0) {
+            throw new IllegalArgumentException("Budget cannot be negative");
+        }
+
+        if (trip.getMaxTimeMinutes() <= 0) {
+            throw new IllegalArgumentException("Max time must be positive");
+        }
+
+        if (trip.getStartDate() != null && !trip.getStartDate().matches("\\d{4}-\\d{2}-\\d{2}")) {
+            throw new IllegalArgumentException("Invalid date format");
+        }
+
+        if (trip.getStartTime() != null && 
+            !trip.getStartTime().matches("\\d{2}:\\d{2}")) {
+            throw new IllegalArgumentException("Invalid time format");
+        }
         // 1. Get a reference to the "trips" section in your database
         DatabaseReference database = FirebaseDatabase.getInstance().getReference("trips");
 
@@ -35,6 +63,9 @@ public class TripService {
     }
     
     public Trip getTrip(String tripId) throws InterruptedException, java.util.concurrent.ExecutionException {
+    	if(tripId == null || tripId.isBlank()){
+    	    throw new IllegalArgumentException("Trip ID cannot be empty");
+    	}
         DatabaseReference db = FirebaseDatabase.getInstance().getReference("trips");
         java.util.concurrent.CompletableFuture<Trip> future = new java.util.concurrent.CompletableFuture<>();
 
@@ -51,7 +82,9 @@ public class TripService {
                     }
                 } else {
                     System.out.println("DEBUG: No trip found with tripId: " + tripId);
-                    future.complete(null);
+                    future.completeExceptionally(
+                            new RuntimeException("Trip not found")
+                        );
                 }
             }
 

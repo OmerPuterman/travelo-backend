@@ -8,6 +8,7 @@ import com.google.firebase.database.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -110,7 +111,8 @@ public class RouteService {
             stop.setDescription(p.id);
             stop.setLat(p.lat);
             stop.setLon(p.lon);
-            stop.setArrivalTime(trip.getStartTime()+totalTime);
+            stop.setArrivalTime(
+                    calculateArrivalTime(trip.getStartTime(), totalTime));
             stops.add(stop);
 
             totalTime += p.activityTime+ (p.travelDistanceFromPrev / 1000.0 * 15);
@@ -155,5 +157,9 @@ public class RouteService {
             public void onCancelled(DatabaseError error) { future.completeExceptionally(error.toException()); }
         });
         return future.get();
+    }
+    private String calculateArrivalTime(String startTime, double minutes) {
+        LocalTime time = LocalTime.parse(startTime);
+        return time.plusMinutes((long) minutes).toString();
     }
 }

@@ -38,11 +38,6 @@ public class TripService {
         if (trip.getMaxTimeMinutes() <= 0) {
             throw new IllegalArgumentException("Max time must be positive");
         }
-
-        if (trip.getStartDate() != null && !trip.getStartDate().matches("\\d{4}-\\d{2}-\\d{2}")) {
-            throw new IllegalArgumentException("Invalid date format");
-        }
-
         if (trip.getStartTime() != null && 
             !trip.getStartTime().matches("\\d{2}:\\d{2}")) {
             throw new IllegalArgumentException("Invalid time format");

@@ -277,7 +277,7 @@ class TestPlanTests {
 	 }
 	//T-06
 	 @Test
-	 void generateRoute_100Requests_shouldFinishUnder10Seconds() throws Exception {//100 route generations took: 20015 ms (20.15 seconds)
+	 void generateRoute_100Requests_shouldFinishUnder10Seconds() throws Exception {//100 route generations took: 19225 ms (19.25 seconds)
 
 	     List<String> routeIds = new ArrayList<>();
 
